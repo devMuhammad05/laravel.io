@@ -3,9 +3,11 @@
 use App\Models\User;
 use Database\Factories\UserFactory;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 uses(TestCase::class);
@@ -39,6 +41,48 @@ test('users can update their profile', function () {
         ->assertSee('Settings successfully saved!')
         ->assertSee('My bio');
 });
+
+test('users can upload a hero image', function () {
+    Storage::fake();
+
+    $user = $this->login();
+
+    $this->actingAs($user)
+        ->put('/settings', [
+            'name' => 'Freek Murze',
+            'email' => 'freek@example.com',
+            'username' => 'freekmurze',
+            'hero_image' => UploadedFile::fake()->image('hero.jpg'),
+        ])
+        ->assertRedirect('/settings');
+
+    $user->refresh();
+
+    expect($user->hero_image_path)->not->toBeNull();
+    Storage::assertExists($user->hero_image_path);
+});
+
+test('users can remove their hero image', function () {
+    Storage::fake();
+
+    $user = $this->login(['hero_image_path' => 'hero_images/hero.jpg']);
+    Storage::put('hero_images/hero.jpg', 'fake content');
+
+    $this->actingAs($user)
+        ->put('/settings', [
+            'name' => 'Freek Murze',
+            'email' => 'freek@example.com',
+            'username' => 'freekmurze',
+            'remove_hero_image' => 1,
+        ])
+        ->assertRedirect('/settings');
+
+    $user->refresh();
+
+    expect($user->hero_image_path)->toBeNull();
+    Storage::assertMissing('hero_images/hero.jpg');
+});
+
 
 test('users cannot choose duplicate usernames or email addresses', function () {
     $this->createUser(['email' => 'freek@example.com', 'username' => 'freekmurze']);

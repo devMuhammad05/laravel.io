@@ -18,6 +18,7 @@ use Illuminate\Database\Query\JoinClause;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\HasApiTokens;
 use Laravel\Scout\Searchable;
 
@@ -62,6 +63,7 @@ final class User extends Authenticatable implements FilamentUser, MustVerifyEmai
         'bio',
         'banned_reason',
         'github_has_identicon',
+        'hero_image_path',
     ];
 
     /**
@@ -106,6 +108,11 @@ final class User extends Authenticatable implements FilamentUser, MustVerifyEmai
     public function bio(): string
     {
         return $this->bio;
+    }
+
+    public function heroImage(): ?string
+    {
+        return $this->hero_image_path ? Storage::url($this->hero_image_path) : null;
     }
 
     public function githubId(): ?string

@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Auth;
 
 class UpdateProfileRequest extends Request
@@ -10,12 +11,14 @@ class UpdateProfileRequest extends Request
     {
         return [
             'name' => 'required|max:255',
-            'email' => 'required|email|max:255|unique:users,email,'.Auth::id(),
-            'username' => 'required|alpha_dash|max:255|unique:users,username,'.Auth::id(),
-            'twitter' => 'max:255|nullable|unique:users,twitter,'.Auth::id(),
-            'bluesky' => 'max:255|nullable|unique:users,bluesky,'.Auth::id(),
+            'email' => 'required|email|max:255|unique:users,email,' . Auth::id(),
+            'username' => 'required|alpha_dash|max:255|unique:users,username,' . Auth::id(),
+            'twitter' => 'max:255|nullable|unique:users,twitter,' . Auth::id(),
+            'bluesky' => 'max:255|nullable|unique:users,bluesky,' . Auth::id(),
             'website' => 'max:255|nullable|url',
             'bio' => 'max:160',
+            'hero_image' => 'nullable|image|max:2048',
+            'remove_hero_image' => 'sometimes|nullable|boolean',
         ];
     }
 
@@ -52,5 +55,15 @@ class UpdateProfileRequest extends Request
     public function website(): ?string
     {
         return $this->get('website');
+    }
+
+    public function heroImage(): ?UploadedFile
+    {
+        return $this->file('hero_image');
+    }
+
+    public function removeHeroImage(): bool
+    {
+        return $this->get('remove_hero_image', false);
     }
 }
